@@ -1,0 +1,524 @@
+{
+  "info": {
+    "name": "Hospital Management System API",
+    "description": "Complete REST API collection for the Hospital Management System built with Node.js, Express & MongoDB",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "TOKEN",    "value": "",                          "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register (Patient)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{BASE_URL}}/auth/register", "host": ["{{BASE_URL}}"], "path": ["auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"patient\",\n  \"age\": 30,\n  \"gender\": \"male\",\n  \"contact\": \"9876543210\",\n  \"address\": \"123, Main Street, Delhi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register (Receptionist)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{BASE_URL}}/auth/register", "host": ["{{BASE_URL}}"], "path": ["auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Smith\",\n  \"email\": \"sara@hospital.com\",\n  \"password\": \"password123\",\n  \"role\": \"receptionist\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('TOKEN', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{BASE_URL}}/auth/login", "host": ["{{BASE_URL}}"], "path": ["auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (Auth)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/auth/me", "host": ["{{BASE_URL}}"], "path": ["auth","me"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/auth/change-password", "host": ["{{BASE_URL}}"], "path": ["auth","change-password"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword456\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧾 Patients",
+      "item": [
+        {
+          "name": "Get All Patients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/patients?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["patients"],
+              "query": [
+                { "key": "page",  "value": "1"  },
+                { "key": "limit", "value": "10" },
+                { "key": "name",  "value": "",   "disabled": true },
+                { "key": "bloodGroup", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Patient (Receptionist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/patients", "host": ["{{BASE_URL}}"], "path": ["patients"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Brown\",\n  \"age\": 28,\n  \"gender\": \"female\",\n  \"contact\": \"9123456789\",\n  \"email\": \"alice@example.com\",\n  \"address\": \"45, Park Lane, Mumbai\",\n  \"bloodGroup\": \"O+\",\n  \"allergies\": [\"Penicillin\"],\n  \"emergencyContact\": {\n    \"name\": \"Bob Brown\",\n    \"relationship\": \"Husband\",\n    \"phone\": \"9000011111\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/patients/:id", "host": ["{{BASE_URL}}"], "path": ["patients",":id"], "variable": [{ "key": "id", "value": "PATIENT_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/patients/:id", "host": ["{{BASE_URL}}"], "path": ["patients",":id"], "variable": [{ "key": "id", "value": "PATIENT_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"New Address, Chennai\",\n  \"contact\": \"9999988888\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Patient (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/patients/:id", "host": ["{{BASE_URL}}"], "path": ["patients",":id"], "variable": [{ "key": "id", "value": "PATIENT_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Get My Profile (Patient)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/patients/my-profile", "host": ["{{BASE_URL}}"], "path": ["patients","my-profile"] }
+          }
+        },
+        {
+          "name": "Add Medical History",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/patients/:id/medical-history", "host": ["{{BASE_URL}}"], "path": ["patients",":id","medical-history"], "variable": [{ "key": "id", "value": "PATIENT_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"Hypertension\",\n  \"diagnosedOn\": \"2022-05-10\",\n  \"notes\": \"Controlled with medication\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍⚕️ Doctors",
+      "item": [
+        {
+          "name": "Get All Doctors",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/doctors?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["doctors"],
+              "query": [
+                { "key": "page",           "value": "1"  },
+                { "key": "limit",          "value": "10" },
+                { "key": "specialization", "value": "",   "disabled": true },
+                { "key": "name",           "value": "",   "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/doctors", "host": ["{{BASE_URL}}"], "path": ["doctors"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"dr.raj@hospital.com\",\n  \"password\": \"doctor123\",\n  \"specialization\": \"Cardiology\",\n  \"qualification\": \"MBBS, MD\",\n  \"experience\": 12,\n  \"contact\": \"9811122233\",\n  \"consultationFee\": 800,\n  \"department\": \"Heart & Vascular\",\n  \"schedule\": [\n    { \"day\": \"Monday\",    \"startTime\": \"09:00\", \"endTime\": \"17:00\", \"isAvailable\": true },\n    { \"day\": \"Wednesday\", \"startTime\": \"09:00\", \"endTime\": \"13:00\", \"isAvailable\": true },\n    { \"day\": \"Friday\",    \"startTime\": \"10:00\", \"endTime\": \"16:00\", \"isAvailable\": true }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Doctor by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/doctors/:id", "host": ["{{BASE_URL}}"], "path": ["doctors",":id"], "variable": [{ "key": "id", "value": "DOCTOR_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Update Doctor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/doctors/:id", "host": ["{{BASE_URL}}"], "path": ["doctors",":id"], "variable": [{ "key": "id", "value": "DOCTOR_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultationFee\": 1000,\n  \"experience\": 13\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Doctor Schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/doctors/:id/schedule", "host": ["{{BASE_URL}}"], "path": ["doctors",":id","schedule"], "variable": [{ "key": "id", "value": "DOCTOR_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schedule\": [\n    { \"day\": \"Monday\",   \"startTime\": \"08:00\", \"endTime\": \"14:00\", \"isAvailable\": true },\n    { \"day\": \"Thursday\", \"startTime\": \"14:00\", \"endTime\": \"18:00\", \"isAvailable\": true }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Doctor Schedule",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/doctors/:id/schedule", "host": ["{{BASE_URL}}"], "path": ["doctors",":id","schedule"], "variable": [{ "key": "id", "value": "DOCTOR_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Get My Profile (Doctor)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/doctors/my-profile", "host": ["{{BASE_URL}}"], "path": ["doctors","my-profile"] }
+          }
+        },
+        {
+          "name": "Deactivate Doctor (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/doctors/:id", "host": ["{{BASE_URL}}"], "path": ["doctors",":id"], "variable": [{ "key": "id", "value": "DOCTOR_OBJECT_ID" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Appointments",
+      "item": [
+        {
+          "name": "Check Doctor Availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/appointments/check-availability", "host": ["{{BASE_URL}}"], "path": ["appointments","check-availability"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"DOCTOR_OBJECT_ID\",\n  \"date\": \"2025-02-10\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Book Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/appointments", "host": ["{{BASE_URL}}"], "path": ["appointments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PATIENT_OBJECT_ID\",\n  \"doctorId\": \"DOCTOR_OBJECT_ID\",\n  \"date\": \"2025-02-10\",\n  \"time\": \"10:00\",\n  \"reason\": \"Chest pain and breathlessness\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Appointments (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/appointments?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["appointments"],
+              "query": [
+                { "key": "page",   "value": "1"  },
+                { "key": "limit",  "value": "10" },
+                { "key": "date",   "value": "",   "disabled": true },
+                { "key": "status", "value": "",   "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Appointments (Doctor/Patient)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/appointments/my-appointments", "host": ["{{BASE_URL}}"], "path": ["appointments","my-appointments"] }
+          }
+        },
+        {
+          "name": "Get Appointment by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/appointments/:id", "host": ["{{BASE_URL}}"], "path": ["appointments",":id"], "variable": [{ "key": "id", "value": "APPOINTMENT_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Update Appointment Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/appointments/:id/status", "host": ["{{BASE_URL}}"], "path": ["appointments",":id","status"], "variable": [{ "key": "id", "value": "APPOINTMENT_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"notes\": \"Patient examined, prescription issued\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/appointments/:id", "host": ["{{BASE_URL}}"], "path": ["appointments",":id"], "variable": [{ "key": "id", "value": "APPOINTMENT_OBJECT_ID" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💊 Prescriptions",
+      "item": [
+        {
+          "name": "Create Prescription (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/prescriptions", "host": ["{{BASE_URL}}"], "path": ["prescriptions"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PATIENT_OBJECT_ID\",\n  \"appointmentId\": \"APPOINTMENT_OBJECT_ID\",\n  \"diagnosis\": \"Hypertension Stage 1\",\n  \"symptoms\": [\"Headache\", \"Dizziness\", \"High BP\"],\n  \"medicines\": [\n    {\n      \"name\": \"Amlodipine\",\n      \"dosage\": \"5mg\",\n      \"frequency\": \"Once a day\",\n      \"duration\": \"30 days\",\n      \"instructions\": \"Take in the morning\"\n    },\n    {\n      \"name\": \"Aspirin\",\n      \"dosage\": \"75mg\",\n      \"frequency\": \"Once a day\",\n      \"duration\": \"30 days\",\n      \"instructions\": \"After meals\"\n    }\n  ],\n  \"labTests\": [\"Blood Pressure Monitoring\", \"ECG\"],\n  \"notes\": \"Avoid salty food. Exercise regularly.\",\n  \"followUpDate\": \"2025-03-10\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Prescriptions (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/prescriptions?page=1&limit=10", "host": ["{{BASE_URL}}"], "path": ["prescriptions"] }
+          }
+        },
+        {
+          "name": "Get My Prescriptions (Doctor/Patient)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/prescriptions/my-prescriptions", "host": ["{{BASE_URL}}"], "path": ["prescriptions","my-prescriptions"] }
+          }
+        },
+        {
+          "name": "Get Patient Prescriptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/prescriptions/patient/:patientId", "host": ["{{BASE_URL}}"], "path": ["prescriptions","patient",":patientId"], "variable": [{ "key": "patientId", "value": "PATIENT_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Get Prescription by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/prescriptions/:id", "host": ["{{BASE_URL}}"], "path": ["prescriptions",":id"], "variable": [{ "key": "id", "value": "PRESCRIPTION_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Update Prescription (Doctor)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/prescriptions/:id", "host": ["{{BASE_URL}}"], "path": ["prescriptions",":id"], "variable": [{ "key": "id", "value": "PRESCRIPTION_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated notes after follow-up\",\n  \"followUpDate\": \"2025-04-01\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Billing",
+      "item": [
+        {
+          "name": "Create Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/bills", "host": ["{{BASE_URL}}"], "path": ["bills"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PATIENT_OBJECT_ID\",\n  \"appointmentId\": \"APPOINTMENT_OBJECT_ID\",\n  \"services\": [\n    { \"description\": \"Consultation Fee\",  \"amount\": 800 },\n    { \"description\": \"ECG Test\",           \"amount\": 500 },\n    { \"description\": \"Blood Pressure Test\",\"amount\": 200 }\n  ],\n  \"discount\": 100,\n  \"notes\": \"Insurance applicable\",\n  \"paymentMethod\": \"cash\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Bills (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": {
+              "raw": "{{BASE_URL}}/bills?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["bills"],
+              "query": [
+                { "key": "page",   "value": "1"  },
+                { "key": "limit",  "value": "10" },
+                { "key": "status", "value": "",   "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bill by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/bills/:id", "host": ["{{BASE_URL}}"], "path": ["bills",":id"], "variable": [{ "key": "id", "value": "BILL_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Update Payment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type",  "value": "application/json"  }
+            ],
+            "url": { "raw": "{{BASE_URL}}/bills/:id/payment", "host": ["{{BASE_URL}}"], "path": ["bills",":id","payment"], "variable": [{ "key": "id", "value": "BILL_OBJECT_ID" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paidAmount\": 1400,\n  \"paymentMethod\": \"card\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Patient Bills",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/bills/patient/:patientId", "host": ["{{BASE_URL}}"], "path": ["bills","patient",":patientId"], "variable": [{ "key": "patientId", "value": "PATIENT_OBJECT_ID" }] }
+          }
+        },
+        {
+          "name": "Get My Bills (Patient)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/bills/my-bills", "host": ["{{BASE_URL}}"], "path": ["bills","my-bills"] }
+          }
+        },
+        {
+          "name": "Delete Bill (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/bills/:id", "host": ["{{BASE_URL}}"], "path": ["bills",":id"], "variable": [{ "key": "id", "value": "BILL_OBJECT_ID" }] }
+          }
+        }
+      ]
+    }
+  ]
+}
